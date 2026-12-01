@@ -1,0 +1,8 @@
+schema_version = 1
+
+[browser]
+chooser_show_preview = true
+expandable_folders = true
+preview_width = 718
+show_hidden = true
+view_mode = "list"

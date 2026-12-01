@@ -4,7 +4,7 @@ capsule_radius = 4
 capsule_thickness = 0.8
 center = [ "taskbar" ]
 concave_edge_corners = false
-end = [ "media", "tray", "group:g4", "group:g2", "volume",{{ if .laptop }} "group:g5",{{ end }} "session" ]
+end = [ "media", "tray", "group:g5", "group:g2", "volume", "bar",{{ if .laptop }} "group:g6",{{ end }} "session" ]
 font_family = "JetBrainsMono NF"
 margin_ends = 0
 padding = 4
@@ -19,7 +19,7 @@ start = [ "clock", "group:g1", "group:g3" ]
         accordion = false
         accordion_direction = "end"
         enabled = true
-        fill = "surface_variant"
+        fill = "surface_container"
         id = "g2"
         members = [ "network", "bluetooth" ]
         opacity = 1.0
@@ -29,7 +29,7 @@ start = [ "clock", "group:g1", "group:g3" ]
         accordion = false
         accordion_direction = "end"
         enabled = true
-        fill = "surface_variant"
+        fill = "surface_container"
         id = "g3"
         members = [ "cpu", "ram", "sysmon" ]
         opacity = 1.0
@@ -40,7 +40,7 @@ start = [ "clock", "group:g1", "group:g3" ]
         accordion = true
         accordion_direction = "end"
         enabled = false
-        fill = "surface_variant"
+        fill = "surface_container"
         id = "g1"
         members = [ "wallpaper", "wallhaven" ]
         opacity = 1.0
@@ -51,7 +51,7 @@ start = [ "clock", "group:g1", "group:g3" ]
         accordion = false
         accordion_direction = "end"
         enabled = true
-        fill = "surface_variant"
+        fill = "surface_container"
         id = "g4"
         members = [ "notifications", "clipboard" ]
         opacity = 1.0
@@ -63,7 +63,7 @@ start = [ "clock", "group:g1", "group:g3" ]
     accordion_direction = "end"
     border_width = 1.0
     enabled = true
-    fill = "surface_variant"
+    fill = "surface_container"
     id = "g2"
     members = [ "network", "bluetooth" ]
     opacity = 1.0
@@ -74,7 +74,7 @@ start = [ "clock", "group:g1", "group:g3" ]
     accordion_direction = "end"
     border_width = 1.0
     enabled = true
-    fill = "surface_variant"
+    fill = "surface_container"
     id = "g3"
     members = [ "cpu", "ram", "sysmon" ]
     opacity = 1.0
@@ -85,9 +85,9 @@ start = [ "clock", "group:g1", "group:g3" ]
     accordion_direction = "end"
     border_width = 1.0
     enabled = true
-    fill = "surface_variant"
+    fill = "surface_container"
     id = "g1"
-    members = [ "wallpaper", "wallhaven" ]
+    members = [ "wallpaper", "wallhaven", "shaders-bar" ]
     opacity = 1.0
     padding = 6.0
 
@@ -96,8 +96,8 @@ start = [ "clock", "group:g1", "group:g3" ]
     accordion_direction = "end"
     border_width = 1.0
     enabled = true
-    fill = "surface_variant"
-    id = "g4"
+    fill = "surface_container"
+    id = "g5"
     members = [ "notifications", "clipboard" ]
     opacity = 1.0
     padding = 6.0
@@ -108,8 +108,8 @@ start = [ "clock", "group:g1", "group:g3" ]
     accordion_direction = "end"
     border_width = 1.0
     enabled = true
-    fill = "surface_variant"
-    id = "g5"
+    fill = "surface_container"
+    id = "g6"
     members = [ "battery" ]
     opacity = 1.0
     padding = 6.0
@@ -151,6 +151,9 @@ hidden_tabs = [ "monitor", "power" ]
     [[control_center.shortcuts]]
     type = "audio"
 
+    [[control_center.shortcuts]]
+    type = "caffeine"
+
 {{- if not .laptop }}
 [desktop_widgets]
 schema_version = 2
@@ -164,7 +167,7 @@ widget_order = [
     [desktop_widgets.grid]
     cell_size = 16
     major_interval = 4
-    visible = false
+    visible = true
 
     [desktop_widgets.widget.desktop-widget-0000000000000001]
     box_height = 192.0
@@ -250,6 +253,9 @@ shadow = true
 show_dots = true
 smart_auto_hide = true
 
+[hot_corners]
+enabled = false
+
 [idle]
 behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
 
@@ -270,6 +276,9 @@ behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
 
 [location]
 auto_locate = true
+
+[lockscreen]
+transition = [ "crt" ]
 
 {{- if not .laptop }}
 [lockscreen_widgets]
@@ -299,7 +308,7 @@ widget_order = [
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -327,7 +336,7 @@ widget_order = [
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -355,7 +364,7 @@ widget_order = [
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -383,7 +392,7 @@ widget_order = [
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@winit".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -443,7 +452,7 @@ hue_shift = 105
 
 [plugins]
 auto_update = "official"
-enabled = [ "noctalia/bitwarden", "noctalia/wallhaven" ]
+enabled = [ "noctalia/bitwarden", "noctalia/wallhaven", "noctalia/umbriel-companion", "barrulus/umbriel-shaders" ]
 
     [[plugins.source]]
     kind = "git"
@@ -488,25 +497,29 @@ screen_time_enabled = true
     confirm_region = true
     directory = "{{ .chezmoi.homeDir }}/Pictures/Screenshots"
     remember_last_region = false
+    save_to_file = false
 
     [shell.session]
-    grid = true
+    grid = false
     show_shortcuts = false
 
 [theme]
-builtin = "Kanagawa"
-community_palette = "Oxocarbon"
+builtin = "Tokyo-Night"
+community_palette = "One"
 mode = "dark"
-source = "community"
-wallpaper_scheme = "m3-tonal-spot"
+source = "builtin"
+wallpaper_scheme = "m3-content"
 
     [theme.templates]
-    builtin_ids = [ "alacritty", "btop", "cava", "gtk3", "gtk4", "niri", "qt", "starship" ]
+    builtin_ids = [ "alacritty", "btop", "cava", "gtk3", "gtk4", "luciole", "niri", "qt", "umbriel" ]
     community_ids = [
         "claude-code",
         "opencode",
+        "pi-agent",
+        "sonora",
+        "spotifast",
         "zen-browser",
-        "neovim",
+        "lazyvim",
         "obsidian",
         "vscode",
         "zed",
@@ -514,11 +527,13 @@ wallpaper_scheme = "m3-tonal-spot"
         "steam",
         "fastfetch",
         "obs",
+        "strata",
         "thunderbird",
         "papirus-icons",
         "bat",
         "fzf",
         "herdr",
+        "herdr-app",
         "lazygit",
         "yazi"
     ]
@@ -530,21 +545,21 @@ wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper]
 directory = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper"
-transition = [ "disc", "fade", "stripes", "wipe", "zoom" ]
+transition = [ "crt" ]
 transition_on_startup = true
 
     [wallpaper.default]
-    path = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper/wallhaven-2yg1lg.png"
+    path = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper/wallhaven-wq83pq.jpg"
 
     [wallpaper.last]
-    path = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper/wallhaven-2yg1lg.png"
+    path = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper/wallhaven-wq83pq.jpg"
 
 {{- if not .laptop }}
     [wallpaper.monitors.DP-1]
-    path = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper/wallhaven-2yg1lg.png"
+    path = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper/wallhaven-wq83pq.jpg"
 
     [wallpaper.monitors.DP-2]
-    path = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper/wallhaven-2yg1lg.png"
+    path = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper/wallhaven-wq83pq.jpg"
 {{- end }}
 
     [[wallpaper.favorite]]
@@ -570,11 +585,15 @@ width = 180
     [widget.audio_visualizer.actions]
     left = "panel-toggle control-center audio"
 
+[widget.bar]
+type = "noctalia/umbriel-companion:bar"
+
 [widget.battery]
 display_mode = "graphic"
 
 [widget.clock]
 anchor = false
+capsule = true
 format = "{:%H:%M:%S}"
 
     [widget.clock.actions]
@@ -585,6 +604,7 @@ format = "{:%H:%M:%S}"
 visualization = "graph"
 
 [widget.media]
+capsule = true
 enabled = true
 hide_when_no_media = true
 title_scroll = "on_hover"
@@ -597,6 +617,12 @@ vpn_status = "both"
 [widget.ram]
 visualization = "graph"
 
+[widget.session]
+capsule = true
+
+[widget.shaders-bar]
+type = "barrulus/umbriel-shaders:shaders-bar"
+
 [widget.sysmon]
 stat = "gpu_usage"
 visualization = "graph"
@@ -604,6 +630,9 @@ visualization = "graph"
 [widget.taskbar]
 anchor = true
 capsule = false
+capsule_opacity = 0.0
+capsule_padding = 0
+capsule_radius = "auto"
 group_by_workspace = true
 hide_empty_workspaces = true
 icon_scale = 2.0
@@ -615,7 +644,11 @@ show_window_title = false
 workspace_label_placement = "inside"
 
 [widget.tray]
+capsule = true
 detached_panel = true
+
+[widget.volume]
+capsule = true
 
 [widget.wallhaven]
 type = "noctalia/wallhaven:wallhaven"

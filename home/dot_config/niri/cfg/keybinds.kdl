@@ -136,6 +136,8 @@ binds {
     Mod+Shift+8                         { move-column-to-workspace 8; }
     Mod+Shift+9                         { move-column-to-workspace 9; }
 
+    Alt+Tab                             hotkey-overlay-title="Window Switcher: noctalia" { spawn-sh "noctalia msg window-switcher hold"; }
+    Alt+Shift+Tab                       { spawn-sh "noctalia msg window-switcher hold reverse"; }
     Mod+TAB                             { focus-workspace-previous; }
 
     // ─── Layout Controls ───

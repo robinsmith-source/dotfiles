@@ -113,6 +113,8 @@
 "Mod+Shift+8" = "column-move-to-workspace 8"
 "Mod+Shift+9" = "column-move-to-workspace 9"
 "Mod+Tab" = "workspace-focus-last"
+"Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
+"Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
 
 "Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+C" = "column-center"
