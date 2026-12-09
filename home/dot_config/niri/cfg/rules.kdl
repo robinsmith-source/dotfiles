@@ -48,7 +48,7 @@
     }
 
     window-rule {
-      match app-id=r#"^Spotify$"#
+      match app-id=r#"^(Spotify|sonora)$"#
       open-on-output "DP-2"
       default-column-width { proportion 0.25; }
     }
