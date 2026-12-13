@@ -12,6 +12,9 @@ radius = 0
 start = [ "clock", "group:g1", "group:g3" ]
 
 {{- if not .laptop }}
+    [bar.default.monitor.DP-1]
+    start = [ "clock", "group:g1", "group:g3", "codexbar-meter" ]
+
     [bar.default.monitor.DP-2]
     center = [ "taskbar" ]
 
@@ -437,6 +440,10 @@ position_vertical = "bottom_center"
 [plugin_settings."kenn/keybind-cheatsheet"]
 compositor = "niri"
 
+[plugin_settings."salemsayed/codexbar-meter"]
+barProviderLimit = 3
+codexbarPath = "{{ .chezmoi.homeDir }}/.config/noctalia/codexbar-meter"
+
 [plugin_settings."noctalia/wallhaven"]
 download_dir = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper"
 
@@ -452,7 +459,7 @@ hue_shift = 105
 
 [plugins]
 auto_update = "official"
-enabled = [ "noctalia/bitwarden", "noctalia/wallhaven", "noctalia/umbriel-companion", "barrulus/umbriel-shaders" ]
+enabled = [ "noctalia/bitwarden", "noctalia/wallhaven", "noctalia/umbriel-companion", "barrulus/umbriel-shaders", "salemsayed/codexbar-meter" ]
 
     [[plugins.source]]
     kind = "git"
@@ -599,6 +606,9 @@ format = "{:%H:%M:%S}"
     [widget.clock.actions]
     left = "panel-toggle control-center"
     right = "panel-toggle control-center calendar"
+
+[widget.codexbar-meter]
+type = "salemsayed/codexbar-meter:bar"
 
 [widget.cpu]
 visualization = "graph"
