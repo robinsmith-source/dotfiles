@@ -4,7 +4,7 @@
     gitEmail = {{ promptStringOnce . "gitEmail" "Git email address" "schmidtrobin02@gmail.com" | quote }}
 [git]
     autoCommit = true
-    commitMessageTemplate = "{{ "{{" }} promptString `Commit message` {{ "}}" }}"
+    commitMessageTemplate = '''{{ `{{ $type := promptChoice "Commit type" (list "feat" "fix" "chore" "refactor" "docs" "style" "perf" "ci") "feat" -}}{{ $scope := promptString "Scope (optional)" "" -}}{{ $desc := promptString "Description" -}}{{ $type }}{{ if $scope }}({{ $scope }}){{ end }}: {{ $desc }}` }}'''
 [edit]
     command = "zeditor"
 [diff]
