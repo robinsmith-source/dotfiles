@@ -8,3 +8,24 @@ default_extent_fraction = 0.5
 
 [workspaces]
 back_and_forth = true
+
+[[scratchpad]]
+name = "term"
+layout.mode = "dwindle"
+spawn_when_empty = "alacritty --class scratch-term,scratch-term"
+hide_when_empty = true
+
+[[scratchpad]]
+name = "btop"
+layout.mode = "dwindle"
+spawn_when_empty = "alacritty --class scratch-btop,scratch-btop -e btop"
+hide_when_empty = true
+
+[[scratchpad]]
+name = "files"
+layout.mode = "dwindle"
+spawn_when_empty = "luciole"
+hide_when_empty = true
+
+[[scratchpad]]
+name = "stash"

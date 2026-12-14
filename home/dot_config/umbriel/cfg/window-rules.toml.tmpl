@@ -18,6 +18,31 @@ default_floating = true
 default_maximize = false
 default_position = { x = 20, y = 20, anchor = "bottom_right" }
 
+[[window_rule]]
+match.app_id = "^scratch-term$"
+default_scratchpad = "term"
+
+[[window_rule]]
+match.app_id = "^scratch-btop$"
+default_scratchpad = "btop"
+
+# File manager scratchpad
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.luciole$"
+default_scratchpad = "files"
+
+[[window_rule]]
+match.app_id = "^steam_app_.*$"
+confine_pointer = true
+
+[[window_rule]]
+match.app_id = "^[Bb]itwarden$"
+block_capture = true
+
+[[window_rule]]
+match.app_id = "zen$"
+windowed_fullscreen = true
+
 # Steam floats except its main window.
 [[window_rule]]
 match.app_id = "^steam$"

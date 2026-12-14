@@ -16,6 +16,12 @@ sensitivity = 0.0
 [input.touchpad]
 tap = true
 natural_scroll = true
+{{- if .laptop }}
+
+[input.touchpad.gestures.four_finger]
+up = "overview"
+down = "overview_spread"
+{{- end }}
 
 [input.focus]
 follows_mouse = "sloppy"

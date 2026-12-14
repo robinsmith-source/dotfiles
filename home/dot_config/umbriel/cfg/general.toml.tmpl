@@ -1,0 +1,23 @@
+[general]
+autostart = [
+  "noctalia",
+  "gnome-keyring-daemon --start --components=secrets",
+{{- if not .laptop }}
+  "discord",
+  "sonora",
+{{- end }}
+]
+show_cheatsheet = false
+xwayland_native_resolution = true
+{{- if .laptop }}
+
+[events]
+lid_close = "sh -c 'umbriel msg output-disable eDP-1; umbriel msg output-disable eDP-2'"
+lid_open = "sh -c 'umbriel msg output-enable eDP-1; umbriel msg output-enable eDP-2'"
+{{- end }}
+
+[environment]
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+QT_QPA_PLATFORM = "wayland"
+QT_QPA_PLATFORMTHEME = "gtk3"
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"

@@ -1,0 +1,23 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Noctalia's theming patches the color blocks, so keep whichever colors are
+       live and manage everything else from here. */ -}}
+{{- $cfg := dict
+  "$schema" "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json"
+  "modules" (list "break" "break" "title" "separator" "os" "kernel" "uptime" "packages" "shell" "wm" "terminal" "cpu" "gpu" "memory" "disk" "break" "colors")
+  "logo" (dict
+    "type" "file-raw"
+    "source" "$HOME/.config/fastfetch/logo.txt"
+    "padding" (dict "left" 8 "right" 8)
+    "color" (dict "1" "#33b1ff" "2" "#42be65"))
+  "display" (dict
+    "color" (dict "keys" "#33b1ff" "title" "#42be65")
+    "percent" (dict "color" (dict "green" "#be95ff" "yellow" "#80ceff" "red" "#ee5396"))) -}}
+{{- if .chezmoi.stdin -}}
+{{-   $live := .chezmoi.stdin | fromJsonc -}}
+{{-   with $live.logo }}{{ with .color }}{{ $_ := set $cfg.logo "color" . }}{{ end }}{{ end -}}
+{{-   with $live.display -}}
+{{-     with .color }}{{ $_ := set $cfg.display "color" . }}{{ end -}}
+{{-     with .percent }}{{ with .color }}{{ $_ := set $cfg.display.percent "color" . }}{{ end }}{{ end -}}
+{{-   end -}}
+{{- end -}}
+{{ toPrettyJson "  " $cfg }}
