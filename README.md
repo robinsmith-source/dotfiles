@@ -9,7 +9,7 @@ CachyOS + [Niri](https://github.com/YaLTeR/niri) or [Umbriel](https://github.com
 | Config | Notes |
 | --- | --- |
 | [niri](home/dot_config/niri) | Split into `cfg/*.kdl`; outputs and input are templated per machine |
-| [umbriel](home/dot_config/umbriel) | Alternative compositor, installed alongside niri (CachyOS only). Split into `cfg/*.toml`; outputs and input are templated per machine. Pick it from the login screen; `umbriel config validate` checks it |
+| [umbriel](home/dot_config/umbriel) | Alternative compositor, installed alongside niri. Split into `cfg/*.toml`; outputs and input are templated per machine. Pick it from the login screen; `umbriel config validate` checks it |
 | [noctalia](home/dot_config/noctalia) | Bar, widgets, wallpaper; generates the Neovim colorscheme via matugen |
 | [nvim](home/dot_config/nvim) | LazyVim + base16, themed from the current wallpaper |
 | [fish](home/dot_config/fish) | On top of the CachyOS fish config |
@@ -28,7 +28,8 @@ chezmoi prompts for your git name/email once. Then it:
 
 1. installs the Bitwarden CLI (`bw`) if missing, so templates can read secrets
 2. offers to install missing packages from [`packages.yaml`](home/.chezmoidata/packages.yaml)
-   (first run, and again whenever that file changes)
+   (first run, and again whenever that file changes), and to uninstall packages that were
+   removed from it since the last run (remembered in `~/.local/state/chezmoi/packages.txt`)
 3. installs the pre-commit hooks for this repo
 4. validates the niri and noctalia configs after every apply
 
@@ -37,8 +38,7 @@ chezmoi prompts for your git name/email once. Then it:
 Differences are handled in `.tmpl` files via chezmoi data:
 
 - **`.laptop`**: true when the hostname is `goblin`. Switches monitor layout, keyboard layout
-  (`de,us`), focus behaviour and adds laptop-only packages (`upower`, `power-profiles-daemon`).
-- **CachyOS**: `pacman_cachyos` packages are only installed when `/etc/os-release` says `cachyos`.
+  (`de,us`), focus behaviour and installs the `laptop` packages instead of the `desktop` ones.
 
 ## Daily use
 
@@ -51,8 +51,9 @@ chezmoi update                                 # pull + apply + install new pack
 sudo pacman -Syu                               # upgrade installed packages
 ```
 
-To add a package, put it in the right list in `packages.yaml`. Use `pacman`, `pacman_laptop`,
-`pacman_cachyos` or `aur`.
+To add a package, put it in a group in `packages.yaml`: under `all` for every machine, or under
+`desktop` / `laptop` for one. Group names are only labels. The install script takes each
+package from the repos (Arch or CachyOS) if it is there, and from the AUR otherwise.
 
 ## Screenshot
 

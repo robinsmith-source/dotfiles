@@ -541,14 +541,17 @@ wallpaper_scheme = "m3-content"
         "fzf",
         "herdr",
         "herdr-app",
-        "lazygit",
-        "yazi"
+        "lazygit"
     ]
 
         [theme.templates.user.nvim-base16]
         input_path = "~/.config/nvim/lua/matugen-template.lua"
         output_path = "~/.config/nvim/lua/matugen.lua"
         post_hook = "pkill -SIGUSR1 nvim"
+
+        [theme.templates.user.t3code]
+        input_path = "~/.config/noctalia/templates/t3code.json"
+        output_path = "~/.t3/userdata/themes/noctalia.json"
 
 [wallpaper]
 directory = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper"
