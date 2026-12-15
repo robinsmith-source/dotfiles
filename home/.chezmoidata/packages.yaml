@@ -1,98 +1,155 @@
 packages:
-  pacman:
-    # build essentials
-    - base-devel
-    - git
-    - openssh
-    - curl
-    - wget
-    - unzip
-    - less
-    - chezmoi
+  all:
+    cachyos:
+      - cachyos-niri-noctalia
+      - cachyos-alacritty-config
 
-    # desktop: niri + noctalia
-    - niri
-    - noctalia
-    - xwayland-satellite
-    - xdg-desktop-portal
-    - xdg-desktop-portal-gnome
-    - xdg-desktop-portal-gtk
-    - capitaine-cursors
-    - wl-clipboard
-    - adw-gtk-theme
+    base:
+      - base-devel
+      - git
+      - openssh
+      - curl
+      - wget
+      - unzip
+      - less
+      - chezmoi
+      - yay
 
-    # noctalia widget / plugin dependencies
-    - cava
-    - networkmanager
-    - bluez
-    - bluez-utils
-    - pavucontrol
-    - tailscale
-    - polkit
+    session:
+      - niri
+      - umbriel
+      - noctalia
+      - greetd
+      - noctalia-greeter
+      - xwayland-satellite
+      - xdg-desktop-portal
+      - xdg-desktop-portal-gnome
+      - xdg-desktop-portal-gtk
+      - xdg-desktop-portal-umbriel
+      - xdg-utils
+      - wl-clipboard
+      - wl-mirror
+      - ydotool
+      - polkit
+      - gnome-keyring
+      - seahorse
 
-    # terminal & shell
-    - alacritty
-    - fish
+    look:
+      - adw-gtk-theme
+      - capitaine-cursors
+      - papirus-icon-theme
+      - nwg-look
+      - ttf-jetbrains-mono-nerd
+      - noto-fonts
+      - noto-fonts-emoji
 
-    # editors
-    - neovim
-    - zed
+    shell-widgets:
+      - cava
+      - networkmanager
+      - networkmanager-openvpn
+      - bluez
+      - bluez-utils
+      - pavucontrol
+      - tailscale
 
-    # GUI apps
-    - gnome-keyring
+    terminal:
+      - alacritty
+      - fish
 
-    # system monitoring
-    - btop
-    - fastfetch
+    editors:
+      - neovim
+      - zed
+      - vscodium
+      - obsidian
 
-    # dev tools
-    - lazygit
-    - github-cli
-    - docker
-    - docker-buildx
-    - lazydocker
-    - opencode
-    - pre-commit
+    apps:
+      - zen-browser-bin
+      - luciole
+      - bitwarden
+      - discord
+      - thunderbird
+      - zotero
+      - mpv
+      - spotify-launcher
+      - sonora-bin
+      - meld
+      - localsend
+      - gnome-boxes
+      - virt-manager
 
-    # CLI essentials
-    - fzf
-    - eza
-    - bat
-    - ripgrep
-    - fd
-    - jq
-    - tldr
+    ai:
+      - claude-code
+      - opencode
+      - codexbar-cli
+      - stably-orca-bin
 
-    # fonts
-    - ttf-jetbrains-mono-nerd
-    - noto-fonts
-    - noto-fonts-emoji
+    dev:
+      - lazygit
+      - github-cli
+      - glab
+      - gitlab-ci-local
+      - pre-commit
+      - shellcheck
+      - just
+      - gum
+      - goreleaser
+      - typst
+      - tinymist
+      - lychee
+      - qmk
+      - android-sdk-platform-tools
 
-    # misc system
-    - xdg-utils
+    containers:
+      - podman-docker
+      - podman-compose
+      - buildah
+      - docker-buildx
+      - lazydocker
 
-    # extra apps / dev tools
-    - qmk
-    - virt-manager
-    - shellcheck
-    - obsidian
+    infra:
+      - ansible
+      - terraform
+      - aws-cli-v2
+      - kubectl
+      - k9s
 
-  pacman_laptop:
-    - upower
-    - power-profiles-daemon
+    cli:
+      - fzf
+      - eza
+      - bat
+      - ripgrep
+      - fd
+      - jq
+      - tealdeer
+      - duf
+      - pv
+      - rclone
+      - unrar
+      - btop
+      - glances
+      - fastfetch
 
-  pacman_cachyos:
-    - cachyos-niri-noctalia
-    - cachyos-alacritty-config
+    system:
+      - ufw
+      - ufw-extras
+      - flatpak
+      - shelly
+      - shelly-flatpak-backend
 
-    - umbriel
-    - xdg-desktop-portal-umbriel
+  desktop:
+    gpu:
+      - amdgpu_top
+      - lact
 
-    - zen-browser-bin
-    - claude-code
-    - yay
-    - localsend
+    cachyos:
+      - cachyos-gaming-meta
+      - cachyos-gaming-applications
 
-  aur:
-    - luciole-git
-    - cliamp
+    gaming:
+      - heroic-games-launcher
+      - sunshine
+
+  laptop:
+    power:
+      - upower
+      - power-profiles-daemon

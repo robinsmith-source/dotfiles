@@ -2,67 +2,122 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PACMAN_PKGS=(
-{{- range .packages.pacman }}
+PACKAGES=(
+{{- $machine := ternary .packages.laptop .packages.desktop .laptop }}
+{{- range (list .packages.all $machine) }}
+{{- range $group, $names := . }}
+{{- if or (ne $group "cachyos") (eq $.chezmoi.osRelease.id "cachyos") }}
+{{- range $names }}
     {{ . | quote }}
 {{- end }}
-{{- if .laptop }}
-{{- range .packages.pacman_laptop }}
-    {{ . | quote }}
 {{- end }}
-{{- end }}
-{{- if eq .chezmoi.osRelease.id "cachyos" }}
-{{- range .packages.pacman_cachyos }}
-    {{ . | quote }}
 {{- end }}
 {{- end }}
 )
 
-AUR_PKGS=(
-{{- range .packages.aur }}
-    {{ . | quote }}
-{{- end }}
-)
+STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/chezmoi/packages.txt"
 
-missing() {  # missing <array...> — prints only the ones not currently installed
-    for pkg in "$@"; do
-        pacman -Q "$pkg" &>/dev/null || echo "$pkg"
-    done
+ask() {
+    local reply
+    read -rp "$1 " reply || return 1
+    reply=${reply:-$2}
+    [[ ${reply,,} == y* ]]
 }
 
-mapfile -t pacman_missing < <(missing "${PACMAN_PKGS[@]}")
+installed_exactly() {
+    [[ $(pacman -Qq "$1" 2>/dev/null) == "$1" ]]
+}
+
+# Remove dropped packages first to avoid conflicts with replacements.
+declare -A wanted=()
+for pkg in "${PACKAGES[@]}"; do wanted[$pkg]=1; done
+
+declare -A replaces=([podman-docker]=docker [tealdeer]=tldr [luciole]=luciole-git)
+if [[ -f $STATE_FILE ]]; then
+    mapfile -t previous <"$STATE_FILE"
+else
+    previous=("${replaces[@]}" cliamp)
+fi
+
+dropped=()
+for pkg in "${previous[@]}"; do
+    [[ -z $pkg || -n ${wanted[$pkg]-} ]] && continue
+    installed_exactly "$pkg" && dropped+=("$pkg")
+done
+
+pending=()
+if [[ ${#dropped[@]} -gt 0 ]]; then
+    echo "${#dropped[@]} package(s) were removed from packages.yaml but are still installed:"
+    printf '  - %s\n' "${dropped[@]}"
+    if ask "Uninstall them? [y/N]:" n; then
+        # Protect listed dependencies from pacman -Rns.
+        mapfile -t listed_deps < <(pacman -Qdq "${PACKAGES[@]}" 2>/dev/null || true)
+        if [[ ${#listed_deps[@]} -gt 0 ]]; then
+            sudo pacman -D --asexplicit "${listed_deps[@]}" >/dev/null
+        fi
+
+        mapfile -t removable < <(pacman -Qtq "${dropped[@]}" || true)
+        if [[ ${#removable[@]} -gt 0 ]]; then
+            sudo pacman -Rns "${removable[@]}"
+        fi
+
+        still_needed=()
+        for pkg in "${dropped[@]}"; do
+            installed_exactly "$pkg" && still_needed+=("$pkg")
+        done
+        if [[ ${#still_needed[@]} -gt 0 ]]; then
+            echo "Kept, still needed by other packages: ${still_needed[*]}"
+            sudo pacman -D --asdeps "${still_needed[@]}" >/dev/null
+        fi
+    else
+        pending=("${dropped[@]}")
+    fi
+fi
+
+repo_missing=()
 aur_missing=()
-if [[ ${#AUR_PKGS[@]} -gt 0 ]]; then
-    mapfile -t aur_missing < <(missing "${AUR_PKGS[@]}")
-fi
-
-total=$(( ${#pacman_missing[@]} + ${#aur_missing[@]} ))
-if [[ $total -eq 0 ]]; then
-    exit 0
-fi
-
-echo "$total package(s) to install:"
-printf '  + %s\n' "${pacman_missing[@]}" "${aur_missing[@]}"
-read -rp "Install now? [Y/n]: " reply
-[[ -z $reply || ${reply,,} == y* ]] || exit 0
-
-if [[ ${#pacman_missing[@]} -gt 0 ]]; then
-    sudo pacman -S --needed --noconfirm "${pacman_missing[@]}"
-fi
-
-if [[ ${#aur_missing[@]} -gt 0 ]]; then
-    if command -v paru &>/dev/null; then
-        AUR=paru
-    elif command -v yay &>/dev/null; then
-        AUR=yay
-    else
-        AUR=""
+for pkg in "${PACKAGES[@]}"; do
+    pacman -Q "$pkg" &>/dev/null && continue
+    old=${replaces[$pkg]-}
+    if [[ -n $old ]] && installed_exactly "$old"; then
+        echo "Skipping $pkg while $old is installed."
+        continue
     fi
-
-    if [[ -n $AUR ]]; then
-        $AUR -S --needed --noconfirm "${aur_missing[@]}"
+    if pacman -Si "$pkg" &>/dev/null; then
+        repo_missing+=("$pkg")
     else
-        echo "No AUR helper found — skipping: ${aur_missing[*]}" >&2
+        aur_missing+=("$pkg")
+    fi
+done
+
+total=$((${#repo_missing[@]} + ${#aur_missing[@]}))
+if [[ $total -gt 0 ]]; then
+    echo "$total package(s) to install:"
+    for pkg in "${repo_missing[@]}"; do echo "  + $pkg"; done
+    for pkg in "${aur_missing[@]}"; do echo "  + $pkg (AUR)"; done
+    if ask "Install now? [Y/n]:" y; then
+        if [[ ${#repo_missing[@]} -gt 0 ]]; then
+            sudo pacman -S --needed --noconfirm "${repo_missing[@]}"
+        fi
+
+        if [[ ${#aur_missing[@]} -gt 0 ]]; then
+            if command -v paru &>/dev/null; then
+                AUR=paru
+            elif command -v yay &>/dev/null; then
+                AUR=yay
+            else
+                AUR=""
+            fi
+
+            if [[ -z $AUR ]]; then
+                echo "No AUR helper found, skipping: ${aur_missing[*]}" >&2
+            else
+                "$AUR" -S --needed --noconfirm "${aur_missing[@]}"
+            fi
+        fi
     fi
 fi
+
+mkdir -p "$(dirname "$STATE_FILE")"
+printf '%s\n' "${PACKAGES[@]}" "${pending[@]}" >"$STATE_FILE"
 {{ end -}}

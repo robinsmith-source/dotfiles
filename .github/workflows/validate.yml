@@ -37,32 +37,21 @@ jobs:
       - run: pipx run pre-commit run --all-files --show-diff-on-failure
 
   validate:
-    name: validate (${{ matrix.name }})
     needs: lint
     runs-on: ubuntu-26.04
-    container: ${{ matrix.image }}
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - name: arch
-            image: archlinux:latest
-          - name: cachyos
-            image: cachyos/cachyos:latest
-            extra_packages: umbriel
+    container: cachyos/cachyos:latest
     steps:
       - uses: actions/checkout@v7
-      - run: pacman -Syu --noconfirm niri noctalia fish chezmoi sudo shellcheck ${{ matrix.extra_packages }}
-      # Check out to the canonical chezmoi source path so hooks/scripts that
-      # assume it (e.g. the Bitwarden install hook) resolve correctly.
+      - run: pacman -Syu --noconfirm niri noctalia fish chezmoi sudo shellcheck umbriel yay
       - run: mkdir -p ~/.local/share && cp -r "$GITHUB_WORKSPACE" ~/.local/share/chezmoi
       - run: chezmoi init --apply --promptDefaults --exclude=scripts
       - run: niri validate
       - run: noctalia config validate
-      - if: matrix.name == 'cachyos'
-        run: umbriel config validate
+      - run: umbriel config validate
       - run: find ~/.config/fish -name '*.fish' | xargs -I{} fish --no-execute {}
-      # pre-commit skips .tmpl files, so lint the rendered install script here
       - run: chezmoi execute-template < home/run_onchange_install-packages.sh.tmpl | shellcheck -s bash -
-      # catch typos/renamed packages (CachyOS-only and AUR lists aren't resolvable here)
-      - run: chezmoi execute-template '{{ range concat .packages.pacman .packages.pacman_laptop }}{{ . }} {{ end }}' | xargs pacman -Si > /dev/null
+      - name: Check package names
+        shell: bash
+        run: |
+          chezmoi execute-template '{{ range .packages }}{{ range . }}{{ join " " . }} {{ end }}{{ end }}' |
+            xargs yay -Si > /dev/null
