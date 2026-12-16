@@ -97,7 +97,6 @@ packages:
       - tinymist
       - lychee
       - qmk
-      - android-sdk-platform-tools
 
     containers:
       - podman-docker
