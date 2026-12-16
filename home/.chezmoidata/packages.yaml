@@ -71,7 +71,7 @@ packages:
       - zotero
       - mpv
       - spotify-launcher
-      - sonora-bin
+      - sonora
       - meld
       - localsend
       - gnome-boxes

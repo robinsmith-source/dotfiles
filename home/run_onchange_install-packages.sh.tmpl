@@ -32,11 +32,9 @@ installed_exactly() {
 declare -A wanted=()
 for pkg in "${PACKAGES[@]}"; do wanted[$pkg]=1; done
 
-declare -A replaces=([podman-docker]=docker [tealdeer]=tldr [luciole]=luciole-git)
+previous=()
 if [[ -f $STATE_FILE ]]; then
     mapfile -t previous <"$STATE_FILE"
-else
-    previous=("${replaces[@]}" cliamp)
 fi
 
 dropped=()
@@ -78,11 +76,6 @@ repo_missing=()
 aur_missing=()
 for pkg in "${PACKAGES[@]}"; do
     pacman -Q "$pkg" &>/dev/null && continue
-    old=${replaces[$pkg]-}
-    if [[ -n $old ]] && installed_exactly "$old"; then
-        echo "Skipping $pkg while $old is installed."
-        continue
-    fi
     if pacman -Si "$pkg" &>/dev/null; then
         repo_missing+=("$pkg")
     else
