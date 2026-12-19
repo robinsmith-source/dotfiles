@@ -3,6 +3,7 @@ set -eu
 
 name=sunshine
 rules="${XDG_CONFIG_HOME:-$HOME/.config}/umbriel/sunshine.toml"
+pidfile="${XDG_RUNTIME_DIR:-/tmp}/sunshine-heroic-watch.pid"
 
 case "$1" in
 create)
@@ -27,16 +28,37 @@ create)
 match.app_id = "^steam$"
 match.title = "^[Ss]team$"
 default_focused = false
+
+# Big Picture and games started during the stream go to the streamed output.
+# Kept here (not only in cfg/window-rules.toml) so they apply on any branch.
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "[Bb]ig [Pp]icture"
+default_output = "sunshine"
+default_fullscreen = true
+
+[[window_rule]]
+match.app_id = "^steam_app_"
+default_output = "sunshine"
 RULES
   umbriel msg config-reload >/dev/null
+
+  # Pull windows of Heroic-launched games (any runner) onto this output.
+  watcher="${XDG_CONFIG_HOME:-$HOME/.config}/sunshine/heroic-to-stream.sh"
+  [ -f "$pidfile" ] && kill -- "-$(cat "$pidfile")" 2>/dev/null || true
+  setsid "$watcher" </dev/null >/dev/null 2>&1 &
+  echo $! >"$pidfile"
   ;;
 remove)
+  [ -f "$pidfile" ] && kill -- "-$(cat "$pidfile")" 2>/dev/null || true
+  rm -f "$pidfile"
+
   # Give windows that the app's undo command is closing up to 5 seconds to
   # go away, so they do not flash onto a physical monitor.
   i=0
   while [ "$i" -lt 25 ]; do
     left="$(umbriel windows --json |
-      jq --arg out "$name:" '[.[] | select(.workspace | startswith($out))] | length')"
+      jq --arg out "$name" '[.[] | select(.output == $out)] | length')"
     [ "$left" = 0 ] && break
     sleep 0.2
     i=$((i + 1))
@@ -46,12 +68,12 @@ remove)
   # window came from and moves it back when one with the same name reappears.
   target="$(umbriel workspaces --json |
     jq -r --arg out "$name" '[.[] | select(.output != $out and .active)]
-                | (map(select(.focused)) + .) | first | "\(.name)/\(.output)" // empty')"
+                | (map(select(.focused)) + .) | first // empty | "\(.index) \(.output)"')"
   for id in $(umbriel windows --json |
-    jq -r --arg out "$name:" '.[] | select(.workspace | startswith($out)) | .id'); do
+    jq -r --arg out "$name" '.[] | select(.output == $out) | .id'); do
     [ -n "$target" ] || break
-    umbriel msg "window-focus:$id"
-    umbriel msg "window-move-to-workspace-silent:$target"
+    umbriel msg window-focus "$id"
+    umbriel msg window-move-to-workspace-silent --index "${target% *}" --output "${target#* }"
   done
   umbriel output-destroy "$name" >/dev/null 2>&1 || true
 
