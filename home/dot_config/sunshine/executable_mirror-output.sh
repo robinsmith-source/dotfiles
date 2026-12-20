@@ -1,46 +1,65 @@
 #!/bin/sh
+# Mirror preset: switch the 21:9 monitor to 16:9 at its native height and
+# stream it as is. With no "sunshine" output present, Sunshine falls back to
+# capturing the first monitor, DP-1. The mode is a runtime override, so a
+# compositor restart also brings back the configured mode.
+#   mirror-output.sh prepare | restore
 set -eu
 
 src=DP-1
-rules="${XDG_CONFIG_HOME:-$HOME/.config}/umbriel/sunshine-mirror.toml"
+rules="${XDG_CONFIG_HOME:-$HOME/.config}/umbriel/sunshine.toml"
 
-# Largest 16:9 mode DP-1 offers, at the refresh rate closest to the client's
-# (capped at 120). Prints "WIDTHxHEIGHT@HZ" as cfg/outputs.toml expects.
-best_16_9_mode() {
-  umbriel outputs --json | jq -r --arg out "$src" --argjson fps "$1" '
-    [.[] | select(.name == $out) | .modes[] | select(.width * 9 == .height * 16)]
-    | max_by(.width) as $top | if $top == null then empty else
-      [.[] | select(.width == $top.width)]
-      | min_by((.refresh_mhz / 1000 - $fps) | fabs)
-      | "\(.width)x\(.height)@\(.refresh_mhz / 1000 * 1000 | round / 1000)" end'
+current_mode() {
+  umbriel outputs --json | jq -r --arg out "$src" \
+    '.[] | select(.name == $out) | .modes[] | select(.current) | "\(.width)x\(.height)@\(.refresh_mhz / 1000 | round)"'
 }
 
-current_width() {
-  umbriel outputs --json | jq -r --arg out "$src" '.[] | select(.name == $out) | .logical_size.width'
-}
-
-case "$1" in
+case "${1:-}" in
 prepare)
-  # A leftover virtual output would be captured instead of DP-1
+  # Leftovers of a virtual session that ended without cleanup: its output
+  # would be captured instead of DP-1, its rules would move windows.
   umbriel output-destroy sunshine >/dev/null 2>&1 || true
+  if [ -s "$rules" ]; then
+    : >"$rules"
+    umbriel msg config-reload >/dev/null || true
+  fi
 
+  height="$(umbriel outputs --json | jq -r --arg out "$src" \
+    '.[] | select(.name == $out) | [.modes[] | select(.preferred) | .height] | first // empty')"
+  [ -n "$height" ] || { echo "$src not found" >&2; exit 1; }
+  width=$((height * 16 / 9))
   fps="${SUNSHINE_CLIENT_FPS:-60}"
-  [ "$fps" -gt 120 ] && fps=120
-  mode="$(best_16_9_mode "$fps")"
-  [ -n "$mode" ] || { echo "no 16:9 mode on $src" >&2; exit 1; }
-  width="${mode%%x*}"
-  printf '[output.%s]\nmode = "%s"\n' "$src" "$mode" >"$rules"
-  umbriel msg config-reload >/dev/null
+  fps="${fps%%.*}"
+  [ "$fps" -le 144 ] || fps=144
+  mode="${width}x${height}@${fps}"
+
+  umbriel config set "output.$src.mode" "\"$mode\"" >/dev/null
   # Wait for the modeset, so capture starts at the new size
   i=0
-  while [ "$i" -lt 50 ]; do
-    [ "$(current_width)" = "$width" ] && break
+  until [ "$(current_mode)" = "$mode" ]; do
+    if [ "$i" -ge 50 ]; then
+      echo "$src did not switch to $mode" >&2
+      umbriel config unset "output.$src.mode" >/dev/null 2>&1 || true
+      exit 1
+    fi
     sleep 0.1
     i=$((i + 1))
   done
+
+  # Big Picture and anything else launched opens on the mirrored monitor.
+  # Skipped when DP-1 has focus: with workspaces.back_and_forth, switching
+  # to the current workspace would jump back to the previous one.
+  if ! umbriel outputs --json | jq -e --arg out "$src" 'any(.[]; .name == $out and .focused)' >/dev/null; then
+    ws="$(umbriel workspaces --json |
+      jq -r --arg out "$src" '[.[] | select(.output == $out and .active) | .index] | first // 1')"
+    umbriel msg workspace-switch --index "$ws" --output "$src" >/dev/null || true
+  fi
   ;;
 restore)
-  : >"$rules"
-  umbriel msg config-reload >/dev/null
+  umbriel config unset "output.$src.mode" >/dev/null 2>&1 || true
+  ;;
+*)
+  echo "usage: $0 prepare | restore" >&2
+  exit 2
   ;;
 esac

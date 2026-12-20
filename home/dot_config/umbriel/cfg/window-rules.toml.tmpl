@@ -51,6 +51,11 @@ default_floating = false
 
 [[window_rule]]
 match.app_id = "^steam$"
+match.title = "[Bb]ig [Pp]icture"
+default_fullscreen = true
+
+[[window_rule]]
+match.app_id = "^steam$"
 match.title = "^notificationtoasts_\\d+_desktop$"
 default_position = { x = 10, y = 10, anchor = "bottom_right" }
 default_focused = false
@@ -70,16 +75,6 @@ match.app_id = ["zen$", "firefox$", "chrome$"]
 match.is_alone = false
 default_scrolling_extent = 0.5
 {{- if not .laptop }}
-
-[[window_rule]]
-match.app_id = "^steam$"
-match.title = "[Bb]ig [Pp]icture"
-default_output = "sunshine"
-default_fullscreen = true
-
-[[window_rule]]
-match.app_id = "^steam_app_"
-default_output = "sunshine"
 
 [[window_rule]]
 match.app_id = "^[Aa]lacritty$"
