@@ -36,6 +36,10 @@ match.app_id = "^steam_app_.*$"
 confine_pointer = true
 
 [[window_rule]]
+match.app_id = ["^steam_app_.*$", "^gamescope$", "^org\\.vinegarhq\\.Sober$"]
+vrr = "fullscreen"
+
+[[window_rule]]
 match.app_id = "^[Bb]itwarden$"
 block_capture = true
 
