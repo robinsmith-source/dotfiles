@@ -17,3 +17,11 @@ if command -v noctalia &>/dev/null; then
         echo "noctalia config has errors." >&2
     fi
 fi
+
+if command -v umbriel &>/dev/null && [[ -f "$HOME/.config/umbriel/config.toml" ]]; then
+    if umbriel config validate; then
+        echo "umbriel config is valid."
+    else
+        echo "umbriel config has errors." >&2
+    fi
+fi
