@@ -81,7 +81,6 @@ packages:
       - claude-code
       - opencode
       - codexbar-cli
-      - stably-orca-bin
 
     dev:
       - lazygit
