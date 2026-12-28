@@ -37,7 +37,7 @@
     }
 
     window-rule {
-      match app-id=r#"^alacritty$"#
+      match app-id=r#"^[Aa]lacritty$"#
       open-on-output "DP-1"
     }
 

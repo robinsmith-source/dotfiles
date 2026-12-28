@@ -31,7 +31,7 @@ chezmoi prompts for your git name/email once. Then it:
    (first run, and again whenever that file changes), and to uninstall packages that were
    removed from it since the last run (remembered in `~/.local/state/chezmoi/packages.txt`)
 3. installs the pre-commit hooks for this repo
-4. validates the niri and noctalia configs after every apply
+4. validates the niri, noctalia and umbriel configs after every apply
 
 ## Machines
 
