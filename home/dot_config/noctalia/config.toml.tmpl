@@ -24,7 +24,7 @@ start = [ "clock", "group:g1", "group:g3" ]
         enabled = true
         fill = "surface_container"
         id = "g2"
-        members = [ "network", "bluetooth" ]
+        members = [ "network", "bar_2", "bluetooth" ]
         opacity = 1.0
         padding = 6.0
 
@@ -68,7 +68,7 @@ start = [ "clock", "group:g1", "group:g3" ]
     enabled = true
     fill = "surface_container"
     id = "g2"
-    members = [ "network", "bluetooth" ]
+    members = [ "network", "bar_2", "bluetooth" ]
     opacity = 1.0
     padding = 6.0
 
@@ -90,7 +90,7 @@ start = [ "clock", "group:g1", "group:g3" ]
     enabled = true
     fill = "surface_container"
     id = "g1"
-    members = [ "wallpaper", "wallhaven", "shaders-bar" ]
+    members = [ "wallpaper", "wallhaven", "recorder" ]
     opacity = 1.0
     padding = 6.0
 
@@ -159,12 +159,17 @@ hidden_tabs = [ "monitor", "power" ]
 
 {{- if not .laptop }}
 [desktop_widgets]
+enabled = true
 schema_version = 2
 widget_order = [
     "desktop-widget-0000000000000001",
+    "desktop-widget-0000000000000009",
+    "desktop-widget-0000000000000005",
     "desktop-widget-0000000000000003",
-    "desktop-widget-0000000000000004",
-    "desktop-widget-0000000000000005"
+    "desktop-widget-0000000000000007",
+    "desktop-widget-0000000000000008",
+    "desktop-widget-0000000000000010",
+    "desktop-widget-0000000000000011"
 ]
 
     [desktop_widgets.grid]
@@ -173,10 +178,10 @@ widget_order = [
     visible = true
 
     [desktop_widgets.widget.desktop-widget-0000000000000001]
-    box_height = 192.0
-    box_width = 512.0
-    cx = 3128.0
-    cy = 1265.0
+    box_height = 240.0
+    box_width = 768.0
+    cx = 1720.0
+    cy = 240.0
     output = "DP-1"
     placement_height = 1440.0
     placement_width = 3440.0
@@ -187,49 +192,52 @@ widget_order = [
         background = false
         center_text = true
         clock_style = "digital"
-        color = "on_surface"
-        font_family = "JetBrainsMono NF"
+        color = "primary"
+        font_family = "Adwaita Sans"
+        format = "{:%H:%M}"
         shadow = true
 
-    [desktop_widgets.widget.desktop-widget-0000000000000003]
-    box_height = 210.5
-    box_width = 489.0
-    cx = 1162.5
-    cy = 2374.25
-    output = "DP-2"
-    placement_height = 2560.0
-    placement_width = 1440.0
-    rotation = 0.0
-    type = "clock"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000003.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000004]
-    box_height = 160.0
-    box_width = 784.0
+    [desktop_widgets.widget.desktop-widget-0000000000000009]
+    box_height = 56.0
+    box_width = 640.0
     cx = 1720.0
-    cy = 112.0
-    flip_y = true
+    cy = 376.0
     output = "DP-1"
     placement_height = 1440.0
     placement_width = 3440.0
     rotation = 0.0
-    type = "audio_visualizer"
+    type = "clock"
 
-        [desktop_widgets.widget.desktop-widget-0000000000000004.settings]
+        [desktop_widgets.widget.desktop-widget-0000000000000009.settings]
         background = false
-        bands = 16
-        centered = false
-        mirrored = true
-        reversed = false
-        show_when_idle = false
+        center_text = true
+        clock_style = "digital"
+        color = "secondary"
+        font_family = "Adwaita Sans"
+        format = "{:%-d. %B %Y}"
+        shadow = true
+
+    [desktop_widgets.widget.desktop-widget-0000000000000003]
+    box_height = 280.0
+    box_width = 560.0
+    cx = 720.0
+    cy = 720.0
+    output = "DP-2"
+    placement_height = 2560.0
+    placement_width = 1440.0
+    rotation = 0.0
+    type = "weather"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000003.settings]
+        background = false
+        shadow = true
+        show_forecast = true
 
     [desktop_widgets.widget.desktop-widget-0000000000000005]
-    box_height = 192.0
-    box_width = 512.0
+    box_height = 208.0
+    box_width = 496.0
     cx = 312.0
-    cy = 1265.0
+    cy = 1272.0
     output = "DP-1"
     placement_height = 1440.0
     placement_width = 3440.0
@@ -237,9 +245,78 @@ widget_order = [
     type = "media_player"
 
         [desktop_widgets.widget.desktop-widget-0000000000000005.settings]
+        album_art_background = false
+        album_art_blur = 24
+        audio_visualizer = true
         background = false
+        background_opacity = 0.72
+        background_padding = 10
+        background_radius = 12
+        hide_when_no_media = true
         layout = "horizontal"
         shadow = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000007]
+    box_height = 512.0
+    box_width = 1024.0
+    cx = 720.0
+    cy = 1184.0
+    output = "DP-2"
+    placement_height = 2560.0
+    placement_width = 1440.0
+    rotation = 0.0
+    type = "calendar"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000007.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000008]
+    box_height = 176.0
+    box_width = 320.0
+    cx = 368.0
+    cy = 1648.0
+    output = "DP-2"
+    placement_height = 2560.0
+    placement_width = 1440.0
+    rotation = 0.0
+    type = "sysmon"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000008.settings]
+        background = false
+        shadow = true
+        stat = "cpu_usage"
+
+    [desktop_widgets.widget.desktop-widget-0000000000000010]
+    box_height = 176.0
+    box_width = 320.0
+    cx = 720.0
+    cy = 1648.0
+    output = "DP-2"
+    placement_height = 2560.0
+    placement_width = 1440.0
+    rotation = 0.0
+    type = "sysmon"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000010.settings]
+        background = false
+        shadow = true
+        stat = "ram_pct"
+
+    [desktop_widgets.widget.desktop-widget-0000000000000011]
+    box_height = 176.0
+    box_width = 320.0
+    cx = 1072.0
+    cy = 1648.0
+    output = "DP-2"
+    placement_height = 2560.0
+    placement_width = 1440.0
+    rotation = 0.0
+    type = "sysmon"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000011.settings]
+        background = false
+        shadow = true
+        stat = "gpu_usage"
 {{- end }}
 
 [dock]
@@ -444,9 +521,26 @@ codexbarPath = "{{ .chezmoi.homeDir }}/.config/noctalia/codexbar-meter"
 [plugin_settings."noctalia/wallhaven"]
 download_dir = "{{ .chezmoi.homeDir }}/Pictures/Wallpaper"
 
+{{- if not .laptop }}
+[plugin_settings."noctalia/wallpaper_depth"]
+auto_generate = true
+feather = 8
+threshold = 30
+{{- end }}
+
 [plugins]
 auto_update = "official"
-enabled = [ "noctalia/bitwarden", "noctalia/wallhaven", "noctalia/umbriel-companion", "barrulus/umbriel-shaders", "salemsayed/codexbar-meter" ]
+enabled = [
+    "noctalia/bitwarden",
+    "noctalia/wallhaven",
+    "noctalia/umbriel-companion",
+    "noctalia/screen_recorder",
+{{- if not .laptop }}
+    "noctalia/wallpaper_depth",
+{{- end }}
+    "salemsayed/codexbar-meter",
+    "rylos/tailnet",
+]
 
     [[plugins.source]]
     kind = "git"
@@ -585,6 +679,10 @@ width = 180
 [widget.bar]
 type = "noctalia/umbriel-companion:bar"
 
+[widget.bar_2]
+show_count = false
+type = "rylos/tailnet:bar"
+
 [widget.battery]
 display_mode = "graphic"
 
@@ -617,11 +715,11 @@ vpn_status = "both"
 [widget.ram]
 visualization = "graph"
 
+[widget.recorder]
+type = "noctalia/screen_recorder:recorder"
+
 [widget.session]
 capsule = true
-
-[widget.shaders-bar]
-type = "barrulus/umbriel-shaders:shaders-bar"
 
 [widget.sysmon]
 stat = "gpu_usage"
